@@ -12,7 +12,7 @@ Este proyecto implementa un asistente conversacional inteligente (Proyecto B) or
 Todas las interacciones, intenciones detectadas y respuestas del bot se almacenan persistentemente en una base de datos **PostgreSQL**.
 
 ### 🎥 Vídeo Demostración
-[👉 Enlace al vídeo demostrativo en YouTube](https://youtu.be/d0xU3UF1_bQ)
+[👉 Enlace al vídeo demostrativo en YouTube](https://www.youtube.com/watch?v=FXhvI-DG8ck)
 
 ---
 

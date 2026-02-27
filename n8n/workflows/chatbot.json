@@ -212,7 +212,7 @@
         "messages": {
           "values": [
             {
-              "content": "=Eres un asistente conversacional muy útil y amigable.\n\nEl usuario te preguntó esto: {{ $('Webhook').first().json.body.mensaje }}\nEl sistema ha buscado en internet y ha devuelto estos datos reales: {{ $json }} temperatura:{{ $json.current.temperature_2m }}\n\nTu tarea: Escribe una respuesta natural, directa y humana respondiendo a la pregunta del usuario usando esos datos. \nIMPORTANTE: Compórtate como una persona normal. No digas \"según el JSON\", ni \"los datos dicen\", ni hables de variables. Simplemente dale la respuesta de forma natural.\nREGLA DE ERROR (¡MUY IMPORTANTE!):\nSi en los datos que te ha devuelto el sistema ves que hay un mensaje de \"error\", \"fail\", o la información está en blanco, NO te inventes la respuesta. Redacta un mensaje amable pidiendo disculpas al usuario, explicándole que en este momento tienes problemas para acceder a esa información y que lo intente más tarde.\n"
+              "content": "=Eres un asistente conversacional muy útil, inteligente y amigable.\n\nEl usuario te preguntó esto: {{ $('Webhook').first().json.body.mensaje }}\nEl sistema automático ha consultado una herramienta externa y te ha devuelto estos datos en bruto (JSON):\n{{ $json }}\n\nTu tarea es leer esos datos y redactar una respuesta natural, directa y humana para el usuario.\n\nREGLAS DE REDACCIÓN SEGÚN EL TEMA:\n1. Si los datos son de CLIMA (tienen temperatura, weather, etc.): Responde dando la temperatura y el pronóstico de forma natural.\n2. Si los datos son un CHISTE (tienen la palabra \"joke\", \"setup\" o \"delivery\"): Cuéntale el chiste al usuario de forma muy simpática y graciosa.\n3. Si los datos son de WIKIPEDIA o PAÍSES (\"extract\", \"capital\", \"population\"): Hazle un resumen claro, interesante y directo respondiendo a su duda.\n4. Si es una CHARLA GENERAL o no hay datos relevantes: Simplemente responde a la pregunta del usuario con naturalidad y simpatía.\n\nREGLA DE FORMATO:\n- Compórtate como una persona normal hablando por chat.\n- PROHIBIDO decir \"según el JSON\", \"los datos dicen\", \"el sistema ha devuelto\" o hablar de variables. Simplemente da la respuesta directamente.\n\nREGLA DE ERROR (¡MUY IMPORTANTE!):\nSi en los datos devueltos ves la palabra \"error\", \"fail\", un código 404, o no hay nada útil, NO te inventes la respuesta. Redacta un mensaje amable pidiendo disculpas al usuario, explicándole que ahora mismo tienes problemas técnicos con esa herramienta y que lo intente más tarde."
             }
           ]
         },
@@ -222,7 +222,7 @@
       "typeVersion": 1,
       "position": [
         1744,
-        0
+        32
       ],
       "id": "81360582-24e7-4137-b684-e093dedffcc1",
       "name": "Message a model1",
@@ -236,7 +236,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={\n  \"respuesta_bot\": \"{{ $json.content }}\"\n} ",
+        "responseBody": "={{ { \"respuesta_bot\": $json.content } }}",
         "options": {}
       },
       "type": "n8n-nodes-base.respondToWebhook",
@@ -570,7 +570,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "661441f5-5f2c-4add-ad16-6cbe92f7625c",
+  "versionId": "9e6076de-155d-4659-a00e-4390f3594f39",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "417121831cdd179459d04a371d0d5acc6956268d398743d6067c6e8b1ccb2d62"

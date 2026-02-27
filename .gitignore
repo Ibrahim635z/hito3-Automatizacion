@@ -1,0 +1,12 @@
+# Entornos
+.env
+docker/.env
+
+# Bases de datos y configuraciones locales
+pg_data/
+ollama_data/
+n8n/n8n_data/
+n8n/.n8n/
+
+# Archivos del sistema
+.DS_Store

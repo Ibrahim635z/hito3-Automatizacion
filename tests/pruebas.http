@@ -1,0 +1,46 @@
+### ==========================================
+### TESTS DEL CHATBOT MULTIHERRAMIENTA (HITO 3)
+### ==========================================
+
+### Prueba 1: Ruta del Clima (OpenMeteo)
+# Debería devolver la temperatura actual de forma natural
+POST http://localhost:5678/webhook-test/chat
+Content-Type: application/json
+
+{
+  "mensaje": "¿Que tiempo hace en Ceuta hoy?"
+}
+
+
+
+### Prueba 2: Ruta de Países (REST Countries)
+POST http://localhost:5678/webhook-test/chat
+Content-Type: application/json
+
+{
+  "mensaje": "Hablame sobre españa"
+}
+
+### Prueba 3: Ruta de Wikipedia
+POST http://localhost:5678/webhook-test/chat
+Content-Type: application/json
+
+{
+  "mensaje": "que es la fotosintesis"
+}
+
+### Prueba 4: Ruta de Chistes (JokeAPI)
+POST http://localhost:5678/webhook-test/chat
+Content-Type: application/json
+
+{
+  "mensaje": "Cuentame un chiste de programadores"
+}
+
+### Prueba 5: Ruta General (Fallback)
+POST http://localhost:5678/webhook-test/chat
+Content-Type: application/json
+
+{
+  "mensaje": "Hola, ¿quien eres?"
+}

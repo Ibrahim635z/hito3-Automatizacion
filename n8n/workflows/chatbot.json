@@ -1,0 +1,580 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        224
+      ],
+      "id": "2b1cf79d-7cb4-4c9c-9fc2-a155b7ac9a96",
+      "name": "Webhook",
+      "webhookId": "b7cf1a3b-0868-45bc-98ae-d629c0c84885"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "mistral:latest",
+          "mode": "list",
+          "cachedResultName": "mistral:latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Eres el clasificador de intenciones de un chatbot. Tu única tarea es leer el mensaje del usuario y devolver un JSON estricto. No generes ningún otro texto.\n\nMensaje a clasificar: {{ $('Webhook').first().json.body.mensaje }}\n\nDebes elegir UNA de estas 5 intenciones obligatoriamente:\n- \"clima\": Preguntas sobre meteorología, temperatura, lluvia o el tiempo en un lugar.\n- \"pais\": Exclusivo para consultas sobre países concretos (naciones y su información).\n- \"chiste\": Peticiones de bromas, chistes o humor.\n- \"wiki\": El comodín de CONOCIMIENTO. Cualquier pregunta sobre ciencia, el universo, historia, curiosidades, tecnología, definiciones o datos que buscarías en una enciclopedia.\n- \"general\": Exclusivo para CHARLA SOCIAL (saludos, despedidas, \"hola\", \"¿qué tal?\", \"¿quién eres?\"). ¡PROHIBIDO usar esta categoría para preguntas de conocimiento o datos!\n\nLa \"entidad\" es el concepto principal, lugar o tema central de la frase. Si es pura charla social o un chiste, la entidad debe ser \"\".\n\nResponde ÚNICAMENTE con un objeto JSON con esta estructura (sustituyendo los valores por los correctos):\n{\n  \"intencion\": \"palabra\",\n  \"entidad\": \"palabra\"\n}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.ollama",
+      "typeVersion": 1,
+      "position": [
+        208,
+        224
+      ],
+      "id": "7f1683dc-e685-47fe-ba92-db7497aa9555",
+      "name": "Message a model",
+      "alwaysOutputData": false,
+      "credentials": {
+        "ollamaApi": {
+          "id": "Xe1d5sLrmnK5Kp5U",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Obtenemos la respuesta que nos dio Ollama\nconst texto = $input.first().json.content ;\n\n// 2. Convertimos ese texto plano en datos reales (JSON)\nconst datos = JSON.parse(texto);\n\n// 3. Recuperamos el mensaje original del usuario desde el Webhook\nconst mensaje_original = $('Webhook').first().json.body.mensaje;\n\n// 4. Lo devolvemos todo limpio y ordenado para el siguiente paso\nreturn {\n  mensaje_original: mensaje_original,\n  intencion: datos.intencion,\n  entidad: datos.entidad\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        224
+      ],
+      "id": "4a1f88c0-3df1-477f-b75a-9f6a3a92b569",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.intencion }}",
+                    "rightValue": "clima",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "5e3d63b4-ea54-47a7-b298-9f0427346077"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b203b554-d69d-417e-8457-bf7d681c985a",
+                    "leftValue": "={{ $json.intencion }}",
+                    "rightValue": "pais",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "92964571-9272-43a5-b8d3-10fe5a8af4f6",
+                    "leftValue": "={{ $json.intencion }}",
+                    "rightValue": "wiki",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e597d6b4-088f-4f47-aa24-31432eee3ffb",
+                    "leftValue": "={{ $json.intencion }}",
+                    "rightValue": "chiste",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        736,
+        208
+      ],
+      "id": "60ce131d-6935-49c3-bed1-53e7d2cc988f",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "url": "=https://geocoding-api.open-meteo.com/v1/search?name={{ $json.entidad }}&count=1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1056,
+        -320
+      ],
+      "id": "7481d993-8d73-4eb1-b945-1c30ba9f2c0e",
+      "name": "HTTP Request",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.open-meteo.com/v1/forecast?latitude={{ $json.results[0].latitude }}&longitude={{ $json.results[0].longitude }}&current=temperature_2m",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1232,
+        -320
+      ],
+      "id": "6b153711-3079-4304-b5c8-6e773b802ded",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "mistral:latest",
+          "mode": "list",
+          "cachedResultName": "mistral:latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Eres un asistente conversacional muy útil y amigable.\n\nEl usuario te preguntó esto: {{ $('Webhook').first().json.body.mensaje }}\nEl sistema ha buscado en internet y ha devuelto estos datos reales: {{ $json }} temperatura:{{ $json.current.temperature_2m }}\n\nTu tarea: Escribe una respuesta natural, directa y humana respondiendo a la pregunta del usuario usando esos datos. \nIMPORTANTE: Compórtate como una persona normal. No digas \"según el JSON\", ni \"los datos dicen\", ni hables de variables. Simplemente dale la respuesta de forma natural.\nREGLA DE ERROR (¡MUY IMPORTANTE!):\nSi en los datos que te ha devuelto el sistema ves que hay un mensaje de \"error\", \"fail\", o la información está en blanco, NO te inventes la respuesta. Redacta un mensaje amable pidiendo disculpas al usuario, explicándole que en este momento tienes problemas para acceder a esa información y que lo intente más tarde.\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.ollama",
+      "typeVersion": 1,
+      "position": [
+        1744,
+        0
+      ],
+      "id": "81360582-24e7-4137-b684-e093dedffcc1",
+      "name": "Message a model1",
+      "credentials": {
+        "ollamaApi": {
+          "id": "Xe1d5sLrmnK5Kp5U",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"respuesta_bot\": \"{{ $json.content }}\"\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2128,
+        112
+      ],
+      "id": "b48cc1b5-dfe1-4892-b11b-921ea399e6b1",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "historial_chatbot",
+          "mode": "list",
+          "cachedResultName": "historial_chatbot"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mensaje_usuario": "={{ $('Webhook').item.json.body.mensaje }}",
+            "intencion_detectada": "={{ $('Code in JavaScript').item.json.intencion }}",
+            "respuesta_bot": "={{ $json.content }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "mensaje_usuario",
+              "displayName": "mensaje_usuario",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "intencion_detectada",
+              "displayName": "intencion_detectada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "respuesta_bot",
+              "displayName": "respuesta_bot",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2128,
+        -64
+      ],
+      "id": "6fe00c1f-7e8e-4552-a9a0-9270c6a631c8",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "5KwWB3Lc8ty17T8u",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1504,
+        80
+      ],
+      "id": "225eda08-dfbb-4c43-aa7c-031994ae8518",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "url": "=https://restcountries.com/v3.1/name/{{ $('Code in JavaScript').item.json.entidad }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1072,
+        -144
+      ],
+      "id": "b0e87faf-2952-4676-aee7-67e1b5aed942",
+      "name": "HTTP Request2",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "=https://es.wikipedia.org/api/rest_v1/page/summary/{{ $('Code in JavaScript').item.json.entidad }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "ChatbotEducativoIES/1.0 (contacto@ejemplo.com)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1072,
+        16
+      ],
+      "id": "30d9065b-776f-43a1-9fe4-8ee1ed49d5da",
+      "name": "HTTP Request3",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://v2.jokeapi.dev/joke/Any?lang=es&type=single",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1072,
+        160
+      ],
+      "id": "b140951a-37ca-4441-bfc6-490c9d065d06",
+      "name": "HTTP Request4",
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "661441f5-5f2c-4add-ad16-6cbe92f7625c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "417121831cdd179459d04a371d0d5acc6956268d398743d6067c6e8b1ccb2d62"
+  },
+  "id": "PvpCiGsEpy8uErBe",
+  "tags": []
+}

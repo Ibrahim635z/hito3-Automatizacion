@@ -1,6 +1,8 @@
 # 🤖 Chatbot Multiherramienta - Hito 3
 
-**Autor:** Ibrahim mohamed ahmed  
+
+
+**Autor:** **Ibrahim Mohamed Ahmed** 
 **Asignatura:** Desarrollo de Agentes IA - 2º DAW  
 **Profesora:** Ana María Fuentes Conde
 
